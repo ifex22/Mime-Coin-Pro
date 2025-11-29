@@ -1,6 +1,6 @@
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ShieldAlert, Flame, Coins, UserCog, ArrowRight } from "lucide-react";
+import { ShieldAlert, Flame, Coins, UserCog, ArrowRight, Ban } from "lucide-react";
 import { ServicePaymentModal } from "./service-payment-modal";
 import { APP_CONFIG } from "@/config";
 import { toast } from "@/hooks/use-toast";
@@ -45,10 +45,18 @@ export function TokenServices({ treasuryWallet }: TokenServicesProps) {
     {
       id: "ownership",
       name: "Transfer Ownership",
-      description: "Transfer or renounce contract ownership to another wallet.",
+      description: "Transfer contract ownership to another wallet address.",
       price: APP_CONFIG.SERVICES_PRICING.OWNERSHIP_TRANSFER,
       icon: UserCog,
       color: "text-blue-400"
+    },
+    {
+      id: "renounce",
+      name: "Renounce Ownership",
+      description: "Permanently give up ownership. Makes the contract immutable.",
+      price: APP_CONFIG.SERVICES_PRICING.RENOUNCE_OWNERSHIP,
+      icon: Ban,
+      color: "text-purple-400"
     }
   ];
 

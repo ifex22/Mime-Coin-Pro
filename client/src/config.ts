@@ -17,5 +17,6 @@ export const APP_CONFIG = {
     MINT_TOKENS: 0.03,
     BURN_TOKENS: 0.03,
     OWNERSHIP_TRANSFER: 0.03,
+    RENOUNCE_OWNERSHIP: 0.03,
   }
 };
