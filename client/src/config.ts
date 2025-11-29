@@ -10,4 +10,12 @@ export const APP_CONFIG = {
   
   // Payment amount in SOL
   PAYMENT_AMOUNT_SOL: 0.1,
+
+  // Services Pricing (in SOL)
+  SERVICES_PRICING: {
+    REVOKE_AUTHORITY: 0.03,
+    MINT_TOKENS: 0.03,
+    BURN_TOKENS: 0.03,
+    OWNERSHIP_TRANSFER: 0.03,
+  }
 };
