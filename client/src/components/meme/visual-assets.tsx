@@ -211,6 +211,36 @@ export function VisualAssets({ name, symbol, emoji, headline, lore, tokenomics, 
   return (
     <div className="space-y-6">
       
+      <Card className="p-4 bg-sidebar border-sidebar-border">
+        <h2 className="font-display font-bold mb-4 text-lg">Logo Maker</h2>
+        <canvas 
+            ref={logoCanvasRef} 
+            width={300} 
+            height={300} 
+            className="w-full bg-black/20 rounded-lg border border-border mb-4"
+        />
+        <div className="flex gap-2">
+          <Button onClick={downloadLogo} variant="outline" className="w-full">
+            <Download className="w-4 h-4 mr-2" /> PNG
+          </Button>
+        </div>
+      </Card>
+
+      <Card className="p-4 bg-sidebar border-sidebar-border">
+        <h2 className="font-display font-bold mb-4 text-lg">Promo Poster</h2>
+        <canvas 
+            ref={posterCanvasRef} 
+            width={600} 
+            height={400} 
+            className="w-full bg-black/20 rounded-lg border border-border mb-4"
+        />
+        <div className="flex gap-2">
+          <Button onClick={downloadPoster} variant="outline" className="w-full">
+            <Download className="w-4 h-4 mr-2" /> PNG
+          </Button>
+        </div>
+      </Card>
+
       <Card className="p-5 bg-gradient-to-br from-primary/20 to-purple-900/20 border-primary/50 shadow-lg relative overflow-hidden">
         <div className="absolute top-0 right-0 p-3 opacity-10">
             <Rocket className="w-24 h-24" />
@@ -295,37 +325,6 @@ export function VisualAssets({ name, symbol, emoji, headline, lore, tokenomics, 
                 </Button>
             </div>
         )}
-      </Card>
-
-      <Card className="p-4 bg-sidebar border-sidebar-border">
-        <h2 className="font-display font-bold mb-4 text-lg">Logo Maker</h2>
-
-        <canvas 
-            ref={logoCanvasRef} 
-            width={300} 
-            height={300} 
-            className="w-full bg-black/20 rounded-lg border border-border mb-4"
-        />
-        <div className="flex gap-2">
-          <Button onClick={downloadLogo} variant="outline" className="w-full">
-            <Download className="w-4 h-4 mr-2" /> PNG
-          </Button>
-        </div>
-      </Card>
-
-      <Card className="p-4 bg-sidebar border-sidebar-border">
-        <h2 className="font-display font-bold mb-4 text-lg">Promo Poster</h2>
-        <canvas 
-            ref={posterCanvasRef} 
-            width={600} 
-            height={400} 
-            className="w-full bg-black/20 rounded-lg border border-border mb-4"
-        />
-        <div className="flex gap-2">
-          <Button onClick={downloadPoster} variant="outline" className="w-full">
-            <Download className="w-4 h-4 mr-2" /> PNG
-          </Button>
-        </div>
       </Card>
 
       {isPaid ? (
