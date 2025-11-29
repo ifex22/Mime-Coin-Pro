@@ -3,10 +3,13 @@ import { GeneratorControls } from "@/components/meme/generator-controls";
 import { BrandDisplay } from "@/components/meme/brand-display";
 import { VisualAssets } from "@/components/meme/visual-assets";
 import { TokenServices } from "@/components/meme/token-services";
+import { Launchpad } from "@/components/meme/launchpad";
 import { Rocket, Sparkles } from "lucide-react";
+import { useState } from "react";
 
 export default function Home() {
   const { inputs, generated, generateAll } = useMemeGenerator();
+  const [isPaid, setIsPaid] = useState(false);
 
   return (
     <div className="min-h-screen bg-background text-foreground font-sans pb-20">
@@ -64,12 +67,23 @@ export default function Home() {
                 contract={generated.contract}
                 treasuryWallet={inputs.treasuryWallet}
                 customImage={inputs.customImage}
+                isPaid={isPaid}
+                setIsPaid={setIsPaid}
              />
           </div>
 
           {/* Bottom Section: Token Services */}
           <div className="lg:col-span-12 border-t border-border pt-8 mt-4">
             <TokenServices treasuryWallet={inputs.treasuryWallet} />
+          </div>
+
+          {/* Final Section: Launchpad */}
+          <div className="lg:col-span-12 max-w-4xl mx-auto w-full pt-8">
+             <Launchpad 
+                treasuryWallet={inputs.treasuryWallet}
+                isPaid={isPaid}
+                setIsPaid={setIsPaid}
+             />
           </div>
 
         </div>
