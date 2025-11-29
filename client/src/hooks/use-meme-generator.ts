@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect } from "react";
 import { ADJ, ANIM, COIN, EMOJI_CLASSIC, EMOJI_WEIRD, EMOJI_ANIMALS } from "../lib/generator-data";
 import { generateContractCode } from "../lib/solidity-template";
+import { APP_CONFIG } from "../config";
 
 function pick(arr: string[]) {
   return arr[Math.floor(Math.random() * arr.length)];
@@ -17,7 +18,9 @@ export function useMemeGenerator() {
   const [includeTax, setIncludeTax] = useState(false);
   const [marketingWallet, setMarketingWallet] = useState("");
   const [ownership, setOwnership] = useState("renounce");
-  const [treasuryWallet, setTreasuryWallet] = useState("7Xw86FvR5rSjJ5q2n8n6q5n8q5n8q5n8q5n8q5n8q5n8"); // Default placeholder
+  
+  // Use hardcoded wallet from config for security
+  const treasuryWallet = APP_CONFIG.TREASURY_WALLET;
 
   // Generated Outputs
   const [generated, setGenerated] = useState({
@@ -94,7 +97,7 @@ export function useMemeGenerator() {
       includeTax, setIncludeTax,
       marketingWallet, setMarketingWallet,
       ownership, setOwnership,
-      treasuryWallet, setTreasuryWallet
+      treasuryWallet // Read-only exposed
     },
     generated,
     generateAll
