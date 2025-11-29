@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Meme Coin Pro — Generator & Branding Kit</title>
+
+<!-- Tailwind for UI -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Utilities (client only) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+  body { font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; }
+  textarea { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", "Courier New", monospace; }
+  .output { background:#f8fafc; border:1px solid #e6eef6; padding:10px; border-radius:8px; min-height:44px; white-space:pre-wrap; }
+  .btn { transition: .12s; }
+  .btn:hover { transform: translateY(-2px); }
+  .logo-canvas { background:white; border-radius:12px; box-shadow:0 6px 20px rgba(2,6,23,0.06); }
+</style>
+</head>
+<body class="bg-slate-50 p-6">
+<div class="max-w-6xl mx-auto">
+
+  <header class="flex items-start justify-between mb-6">
+    <div>
+      <h1 class="text-2xl font-bold">Meme Coin Pro — Generator & Branding Kit</h1>
+      <p class="text-sm text-slate-600 mt-1">Generate name, logo, token code, marketing text, poster, .sol and a branding kit — all in your browser (no backend).</p>
+    </div>
+    <div class="text-xs text-slate-500 pt-2">Use ethically — no fake accounts or deceptive content</div>
+  </header>
+
+  <div class="grid lg:grid-cols-4 gap-6">
+
+    <!-- Controls column -->
+    <aside class="lg:col-span-1 space-y-4">
+
+      <div class="bg-white p-4 rounded shadow">
+        <h2 class="font-semibold mb-2">Quick Generate</h2>
+        <input id="seed" placeholder="Seed / keyword (optional)" class="w-full mb-2 p-2 border rounded" />
+        <select id="emojiStyle" class="w-full mb-3 p-2 border rounded">
+          <option value="classic">Classic (🐶🐱🐸🚀)</option>
+          <option value="weird">Weird (👾💀🤖🍌)</option>
+          <option value="animals">Animals (🐕🐈🐵🦊)</option>
+        </select>
+
+        <div class="grid grid-cols-2 gap-2 mb-3">
+          <button onclick="generateAll()" class="btn bg-black text-white py-2 rounded">Generate All</button>
+          <button onclick="regenerate()" class="btn border py-2 rounded">Randomize</button>
+        </div>
+
+        <div class="text-xs text-slate-500 mb-2">Tokenomics (editable)</div>
+        <input id="t_name" placeholder="Token name override" class="w-full mb-2 p-2 border rounded" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="t_symbol" placeholder="SYM" class="p-2 border rounded" />
+          <input id="t_supply" placeholder="Total supply e.g. 1000000000" class="p-2 border rounded" />
+        </div>
+
+        <div class="mt-3 grid grid-cols-2 gap-2">
+          <button onclick="downloadBrandZip()" class="btn bg-indigo-600 text-white py-2 rounded">Download ZIP</button>
+          <button onclick="downloadBrandPDF()" class="btn bg-emerald-600 text-white py-2 rounded">Download PDF</button>
+        </div>
+
+        <div class="mt-3 text-xs text-slate-500">ZIP includes: logo PNG, poster PNG, token .sol, metadata.json</div>
+      </div>
+
+      <div class="bg-white p-4 rounded shadow">
+        <h2 class="font-semibold mb-2">Contract Options</h2>
+        <label class="text-xs">Include tax/liquidity snippet?</label>
+        <select id="includeTax" class="w-full p-2 border rounded mb-2">
+          <option value="no">No (simple ERC-20)</option>
+          <option value="yes">Yes (basic tax routing)</option>
+        </select>
+
+        <label class="text-xs">Marketing wallet (optional)</label>
+        <input id="marketingWallet" placeholder="0x..." class="w-full p-2 border rounded mb-2" />
+
+        <label class="text-xs">Ownership</label>
+        <select id="ownership" class="w-full p-2 border rounded mb-2">
+          <option value="renounce">Renounced</option>
+          <option value="ownable">Ownable</option>
+        </select>
+
+        <div class="text-xs text-slate-500">Note: generated .sol is ready to deploy, but compiling/deploying requires a compiler & gas (MetaMask).</div>
+      </div>
+
+    </aside>
+
+    <!-- Main content -->
+    <main class="lg:col-span-2 space-y-4">
+
+      <!-- Basic outputs -->
+      <div class="bg-white p-4 rounded shadow">
+        <div class="flex items-center justify-between">
+          <h2 class="font-semibold">Generated Brand</h2>
+          <div class="text-xs text-slate-400">One-click copy for all fields</div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 mt-3">
+          <div>
+            <label class="text-xs">Name</label>
+            <div id="brand_name" class="output mt-1"></div>
+            <button onclick="copyText('brand_name')" class="mt-2 btn border px-2 py-1 rounded text-xs">Copy</button>
+          </div>
+          <div>
+            <label class="text-xs">Symbol</label>
+            <div id="brand_symbol" class="output mt-1"></div>
+            <button onclick="copyText('brand_symbol')" class="mt-2 btn border px-2 py-1 rounded text-xs">Copy</button>
+          </div>
+          <div>
+            <label class="text-xs">Emoji</label>
+            <div id="brand_emoji" class="output mt-1 text-3xl"></div>
+            <button onclick="copyText('brand_emoji')" class="mt-2 btn border px-2 py-1 rounded text-xs">Copy</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 mt-3">
+          <div>
+            <label class="text-xs">Meme Lore</label>
+            <div id="brand_lore" class="output mt-1"></div>
+            <button onclick="copyText('brand_lore')" class="mt-2 btn border px-2 py-1 rounded text-xs">Copy</button>
+          </div>
+          <div>
+            <label class="text-xs">Tokenomics</label>
+            <div id="brand_tokenomics" class="output mt-1"></div>
+            <button onclick="copyText('brand_tokenomics')" class="mt-2 btn border px-2 py-1 rounded text-xs">Copy</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Social / marketing -->
+      <div class="bg-white p-4 rounded shadow grid grid-cols-2 gap-4">
+        <div>
+          <h3 class="font-semibold">Twitter Bio</h3>
+          <div id="brand_twitter" class="output mt-1"></div>
+          <button onclick="copyText('brand_twitter')" class="mt-2 btn border px-2 py-1 rounded text-xs">Copy</button>
+        </div>
+        <div>
+          <h3 class="font-semibold">Telegram Description</h3>
+          <div id="brand_telegram" class="output mt-1"></div>
+          <button onclick="copyText('brand_telegram')" class="mt-2 btn border px-2 py-1 rounded text-xs">Copy</button>
+        </div>
+
+        <div>
+          <h3 class="font-semibold">Website Headline</h3>
+          <div id="brand_headline" class="output mt-1"></div>
+          <button onclick="copyText('brand_headline')" class="mt-2 btn border px-2 py-1 rounded text-xs">Copy</button>
+        </div>
+
+        <div>
+          <h3 class="font-semibold">Roadmap</h3>
+          <div id="brand_roadmap" class="output mt-1"></div>
+          <button onclick="copyText('brand_roadmap')" class="mt-2 btn border px-2 py-1 rounded text-xs">Copy</button>
+        </div>
+      </div>
+
+      <!-- Contract generator & editor -->
+      <div class="bg-white p-4 rounded shadow">
+        <h3 class="font-semibold mb-2">Contract Generator (.sol)</h3>
+        <div class="flex gap-2 mb-2">
+          <button onclick="generateContract()" class="btn bg-black text-white py-2 px-3 rounded">Generate .sol</button>
+          <button onclick="downloadSol()" class="btn border py-2 px-3 rounded">Download .sol</button>
+          <button onclick="copyText('contract_output')" class="btn border py-2 px-3 rounded">Copy Code</button>
+        </div>
+
+        <label class="text-xs">Editable Contract Preview</label>
+        <textarea id="contract_output" rows="10" class="w-full mt-2 p-3 border rounded text-xs font-mono"></textarea>
+
+        <div class="text-xs text-slate-500 mt-2">Tip: paste the .sol into your IDE to compile & deploy (MetaMask + gas required).</div>
+      </div>
+
+    </main>
+
+    <!-- Right column: logo + poster preview -->
+    <aside class="lg:col-span-1 space-y-4">
+
+      <div class="bg-white p-4 rounded shadow">
+        <h2 class="font-semibold mb-2">Logo Maker</h2>
+        <canvas id="logoCanvas" width="300" height="300" class="logo-canvas w-full mb-2"></canvas>
+        <div class="flex gap-2">
+          <button onclick="renderLogo()" class="btn bg-blue-600 text-white py-2 rounded flex-1">Render Logo</button>
+          <button onclick="downloadLogo()" class="btn border py-2 rounded">Download</button>
+        </div>
+        <div class="text-xs text-slate-500 mt-2">Logo = emoji + token symbol on canvas</div>
+      </div>
+
+      <div class="bg-white p-4 rounded shadow">
+        <h2 class="font-semibold mb-2">Poster / Meme Image</h2>
+        <canvas id="posterCanvas" width="600" height="400" class="w-full mb-2"></canvas>
+        <div class="flex gap-2">
+          <button onclick="renderPoster()" class="btn bg-black text-white py-2 rounded flex-1">Render Poster</button>
+          <button onclick="downloadPoster()" class="btn border py-2 rounded">Download</button>
+        </div>
+      </div>
+
+    </aside>
+
+  </div>
+
+  <footer class="mt-6 text-xs text-slate-500">Meme Coin Pro — build brands ethically. Contract code is for reference; always audit before production.</footer>
+</div>
+
+<script>
+
+// ---------- Helpers ----------
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function shuffle(a){ return a.sort(()=>Math.random()-0.5); }
+function copyText(id){
+  const txt = document.getElementById(id).innerText || document.getElementById(id).value;
+  navigator.clipboard.writeText(txt || '');
+  alert('Copied to clipboard');
+}
+
+// ---------- Data ----------
+const ADJ=["Turbo","Mega","Hyper","Super","Insane","Galaxy","Cosmic","Ultra","Quantum","Electric","Silly","Giga","Mighty"];
+const ANIM=["Shiba","Pepe","Frog","Dog","Cat","Monkey","Alien","Dragon","Llama","Degen","Whale","Ghost"];
+const COIN=["Inu","Token","Coin","Swap","Boy","Fren","Chad","Lord","Master","King","Moon","BSC"];
+const EMOJI_CLASSIC=["🐶","🐱","🐸","🦊","🐵","🐮","🐼","🦄","🚀","🌕","🍌","🔥"];
+const EMOJI_WEIRD=["👾","💀","🤖","🍌","🧠","🫠","🦴","🧿","🪐","🩸"];
+const EMOJI_ANIMALS=["🐕","🐈","🦝","🦮","🦍","🐐","🦚","🐓","🦜","🦧"];
+
+// ---------- Generators ----------
+function generateAll(){
+  const seed = (document.getElementById('seed').value || '').trim().toLowerCase();
+  const style = document.getElementById('emojiStyle').value;
+
+  let adj = pick(ADJ);
+  let anim = pick(ANIM);
+  if(seed) {
+    if(Math.random()<0.6) anim = seed.charAt(0).toUpperCase()+seed.slice(1);
+    else adj = seed.charAt(0).toUpperCase()+seed.slice(1);
+  }
+
+  const name = `${adj} ${anim} ${pick(COIN)}`;
+  let symbol = name.split(' ').map(s=>s[0]).join('').toUpperCase().slice(0,5);
+  if(symbol.length<3) symbol = (symbol+pick(COIN)).toUpperCase().slice(0,4);
+
+  let emojiPool = style==='weird'?EMOJI_WEIRD: style==='animals'?EMOJI_ANIMALS: EMOJI_CLASSIC;
+  const emoji = pick(emojiPool);
+
+  // Fill UI
+  document.getElementById('brand_name').innerText = document.getElementById('t_name').value.trim() || name;
+  document.getElementById('brand_symbol').innerText = document.getElementById('t_symbol').value.trim() || symbol;
+  document.getElementById('brand_emoji').innerText = emoji;
+
+  // Lore
+  document.getElementById('brand_lore').innerText =
+`${emoji} ${document.getElementById('brand_name').innerText} was born from chaos and memes.
+It’s community-first, absurd, and built to make people laugh — and maybe moon.`;
+
+  // Tokenomics
+  const supplyInput = document.getElementById('t_supply').value.trim() || "1000000000";
+  document.getElementById('brand_tokenomics').innerText =
+`Total Supply: ${supplyInput}
+Decimals: ${document.getElementById('decimals') ? document.getElementById('decimals').value : 18}
+Ownership: ${document.getElementById('ownership').value}
+Marketing wallet: ${document.getElementById('marketingWallet').value || 'None'}`;
+
+  // Social
+  document.getElementById('brand_twitter').innerText =
+`${emoji} ${document.getElementById('brand_name').innerText} — the meme coin that refuses to be serious. 🚀
+Join our community.`;
+
+  document.getElementById('brand_telegram').innerText =
+`${emoji} Welcome to ${document.getElementById('brand_name').innerText} official group!
+Rules: No scams, no doxxing, only memes and vibes.`;
+
+  document.getElementById('brand_headline').innerText =
+`${emoji} ${document.getElementById('brand_name').innerText} — memeiﬁed on-chain chaos.`;
+
+  document.getElementById('brand_roadmap').innerText =
+`Phase 1 — Launch: Contract, Website, Meme-push
+Phase 2 — Grow: Listing + Partnerships
+Phase 3 — Moon: Community & Merch`;
+
+  // Render logo/poster
+  renderLogo();
+  renderPoster();
+  // generate contract preview
+  generateContract();
+}
+
+function regenerate(){
+  // small random tweak
+  document.getElementById('seed').value = '';
+  generateAll();
+}
+
+// ---------- Logo rendering ----------
+function renderLogo(){
+  const canvas = document.getElementById('logoCanvas');
+  const ctx = canvas.getContext('2d');
+  const name = document.getElementById('brand_name').innerText || 'MemeCoin';
+  const sym = document.getElementById('brand_symbol').innerText || 'MC';
+  const emoji = document.getElementById('brand_emoji').innerText || '🔥';
+
+  // background
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  // circle
+  ctx.fillStyle = '#0ea5e9';
+  ctx.beginPath();
+  ctx.arc(canvas.width/2, canvas.height/2 - 20, 80, 0, Math.PI*2);
+  ctx.fill();
+
+  // emoji
+  ctx.font = '72px serif';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#fff';
+  ctx.fillText(emoji, canvas.width/2, canvas.height/2 - 10);
+
+  // symbol
+  ctx.font = '28px Inter, sans-serif';
+  ctx.fillStyle = '#fff';
+  ctx.fillText(sym, canvas.width/2, canvas.height - 30);
+}
+
+function downloadLogo(){
+  const canvas = document.getElementById('logoCanvas');
+  canvas.toBlob(function(blob){ saveAs(blob, (document.getElementById('brand_symbol').innerText || 'logo') + '.png'); });
+}
+
+// ---------- Poster rendering ----------
+function renderPoster(){
+  const canvas = document.getElementById('posterCanvas');
+  const ctx = canvas.getContext('2d');
+  const name = document.getElementById('brand_name').innerText || 'MemeCoin';
+  const emoji = document.getElementById('brand_emoji').innerText || '🚀';
+  const headline = document.getElementById('brand_headline').innerText || 'The Meme Coin';
+
+  // gradient
+  const g = ctx.createLinearGradient(0,0,canvas.width,canvas.height);
+  g.addColorStop(0,'#0f172a');
+  g.addColorStop(1,'#0ea5e9');
+  ctx.fillStyle = g;
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  // big emoji
+  ctx.font = '120px serif';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(255,255,255,0.95)';
+  ctx.fillText(emoji, canvas.width/2, 160);
+
+  // name
+  ctx.font = '36px Inter, sans-serif';
+  ctx.fillStyle = '#fff';
+  ctx.fillText(name, canvas.width/2, 260);
+
+  // headline box
+  ctx.fillStyle = 'rgba(0,0,0,0.25)';
+  ctx.fillRect(canvas.width/4, 300, canvas.width/2, 70);
+  ctx.fillStyle = '#fff';
+  ctx.font = '18px Inter, sans-serif';
+  ctx.fillText(headline, canvas.width/2, 342);
+}
+
+function downloadPoster(){
+  const canvas = document.getElementById('posterCanvas');
+  canvas.toBlob(function(blob){ saveAs(blob, (document.getElementById('brand_symbol').innerText || 'poster') + '.png'); });
+}
+
+// ---------- Contract generator ----------
+function generateContract(){
+  const name = document.getElementById('brand_name').innerText.replace(/[^A-Za-z0-9 ]/g,'') || 'MyToken';
+  const sym = document.getElementById('brand_symbol').innerText || 'MTK';
+  const supply = document.getElementById('t_supply').value.trim() || '1000000000';
+  const includeTax = document.getElementById('includeTax').value === 'yes';
+  const marketing = document.getElementById('marketingWallet').value.trim();
+  const ownership = document.getElementById('ownership').value;
+
+  let contract = `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.17;
+contract ${sym}Token {
+  string public name = "${name}";
+  string public symbol = "${sym}";
+  uint8 public decimals = 18;
+  uint256 public totalSupply;
+  mapping(address=>uint256) public balanceOf;
+  address public owner;
+`;
+
+  if(includeTax){
+    contract += `  address public marketingWallet = ${marketing ? `"${marketing}"` : 'address(0)' };
+  uint256 public taxRate = 3; // percent
+`;
+  }
+
+  contract += `
+  constructor() {
+    owner = msg.sender;
+    totalSupply = ${supply} * (10 ** 18);
+    balanceOf[msg.sender] = totalSupply;
+  }
+
+  function transfer(address to, uint256 amt) external returns(bool) {
+    require(balanceOf[msg.sender] >= amt, "No balance");
+`;
+
+  if(includeTax){
+    contract += `    uint256 tax = (amt * taxRate) / 100;
+    uint256 sendAmount = amt - tax;
+    balanceOf[msg.sender] -= amt;
+    balanceOf[to] += sendAmount;
+    balanceOf[marketingWallet] += tax;
+    return true;
+`;
+  } else {
+    contract += `    balanceOf[msg.sender] -= amt;
+    balanceOf[to] += amt;
+    return true;
+`;
+  }
+
+  contract += `  }
+}
+`;
+
+  document.getElementById('contract_output').value = contract;
+  return contract;
+}
+
+function downloadSol(){
+  const code = document.getElementById('contract_output').value || generateContract();
+  const blob = new Blob([code], {type:'text/plain'});
+  saveAs(blob, (document.getElementById('brand_symbol').innerText || 'token') + '.sol');
+}
+
+// ---------- Branding Kit ZIP ----------
+async function downloadBrandZip(){
+  // ensure outputs exist
+  generateContract();
+  renderLogo();
+  renderPoster();
+
+  const zip = new JSZip();
+  // logo
+  const logoCanvas = document.getElementById('logoCanvas');
+  const logoData = logoCanvas.toDataURL('image/png');
+  zip.file((document.getElementById('brand_symbol').innerText||'logo') + '.png', logoData.split(',')[1], {base64:true});
+  // poster
+  const posterCanvas = document.getElementById('posterCanvas');
+  const posterData = posterCanvas.toDataURL('image/png');
+  zip.file((document.getElementById('brand_symbol').innerText||'poster') + '.png', posterData.split(',')[1], {base64:true});
+  // contract
+  zip.file((document.getElementById('brand_symbol').innerText||'token') + '.sol', document.getElementById('contract_output').value);
+  // metadata
+  const meta = {
+    name: document.getElementById('brand_name').innerText,
+    symbol: document.getElementById('brand_symbol').innerText,
+    emoji: document.getElementById('brand_emoji').innerText,
+    lore: document.getElementById('brand_lore').innerText,
+    tokenomics: document.getElementById('brand_tokenomics').innerText
+  };
+  zip.file('metadata.json', JSON.stringify(meta, null, 2));
+
+  const content = await zip.generateAsync({type:"blob"});
+  saveAs(content, (document.getElementById('brand_symbol').innerText || 'branding') + '-kit.zip');
+}
+
+// ---------- Download PDF (brand sheet) ----------
+async function downloadBrandPDF(){
+  // capture the main generated brand area as image
+  const node = document.querySelector('main') || document.body;
+  const canvas = await html2canvas(document.querySelector('.max-w-6xl') || document.body, {scale:1.5});
+  const img = canvas.toDataURL('image/png');
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF({orientation:'portrait', unit:'px', format:[canvas.width, canvas.height]});
+  pdf.addImage(img, 'PNG', 0, 0, canvas.width, canvas.height);
+  pdf.save((document.getElementById('brand_symbol').innerText||'brand') + '-sheet.pdf');
+}
+
+// ---------- On load, generate a sample ----------
+document.addEventListener('DOMContentLoaded', ()=> {
+  // default tokenomics fields
+  if(!document.getElementById('t_supply').value) document.getElementById('t_supply').value = '1000000000';
+  generateAll();
+});
+
+</script>
+</body>
+</html>
