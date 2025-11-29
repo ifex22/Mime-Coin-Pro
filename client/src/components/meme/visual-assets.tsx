@@ -14,9 +14,10 @@ interface VisualAssetsProps {
   lore: string;
   tokenomics: string;
   contract: string;
+  treasuryWallet?: string;
 }
 
-export function VisualAssets({ name, symbol, emoji, headline, lore, tokenomics, contract }: VisualAssetsProps) {
+export function VisualAssets({ name, symbol, emoji, headline, lore, tokenomics, contract, treasuryWallet }: VisualAssetsProps) {
   const logoCanvasRef = useRef<HTMLCanvasElement>(null);
   const posterCanvasRef = useRef<HTMLCanvasElement>(null);
   const [isPaid, setIsPaid] = useState(false);
@@ -165,6 +166,7 @@ export function VisualAssets({ name, symbol, emoji, headline, lore, tokenomics, 
         </Button>
       ) : (
         <PaymentModal 
+            treasuryWallet={treasuryWallet}
             onSuccess={() => {
                 setIsPaid(true);
                 // Auto trigger download after a slight delay so they see the unlock

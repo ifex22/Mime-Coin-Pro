@@ -130,6 +130,24 @@ export function GeneratorControls({ inputs, onGenerate, onRandomize }: Generator
           </div>
         </div>
       </Card>
+
+      <Card className="p-5 bg-card/50 border-border backdrop-blur-sm">
+        <h2 className="font-display font-bold text-lg mb-4">App Settings</h2>
+        <div className="space-y-4">
+            <div className="space-y-2">
+                <Label>Treasury Wallet (Receiver)</Label>
+                <Input 
+                    placeholder="Solana address..." 
+                    value={inputs.treasuryWallet}
+                    onChange={(e) => inputs.setTreasuryWallet(e.target.value)}
+                    className="bg-background/50 font-mono text-xs"
+                />
+                <p className="text-[10px] text-muted-foreground">
+                    Funds from "Unlock Kit" will be sent here.
+                </p>
+            </div>
+        </div>
+      </Card>
     </aside>
   );
 }

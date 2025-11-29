@@ -61,6 +61,7 @@ export default function Home() {
                 lore={generated.lore}
                 tokenomics={generated.tokenomics}
                 contract={generated.contract}
+                treasuryWallet={inputs.treasuryWallet}
              />
           </div>
 

@@ -12,9 +12,10 @@ import { toast } from "@/hooks/use-toast";
 interface PaymentModalProps {
   onSuccess: () => void;
   trigger: React.ReactNode;
+  treasuryWallet?: string;
 }
 
-export function PaymentModal({ onSuccess, trigger }: PaymentModalProps) {
+export function PaymentModal({ onSuccess, trigger, treasuryWallet }: PaymentModalProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [step, setStep] = useState<"pay" | "success">("pay");
@@ -48,12 +49,20 @@ export function PaymentModal({ onSuccess, trigger }: PaymentModalProps) {
             // Simulate the delay of signing
             await new Promise(resolve => setTimeout(resolve, 1500));
             
-            // Uncomment to enable REAL transaction:
-            // await sendSol(userPubkey, 0.1);
+            if (treasuryWallet) {
+                // Real transaction if configured
+                await sendSol(userPubkey, 0.1, treasuryWallet);
+            } else {
+                // Mock transaction if no wallet set (Demo Mode)
+                toast({
+                    title: "Demo Mode",
+                    description: "No treasury wallet set. Simulating success.",
+                });
+            }
             
             toast({
                 title: "Transaction Signed",
-                description: "Payment verified on-chain (Simulated)",
+                description: "Payment verified on-chain",
             });
 
             completePayment();

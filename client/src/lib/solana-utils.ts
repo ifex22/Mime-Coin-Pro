@@ -24,7 +24,7 @@ export async function connectWallet() {
   return resp.publicKey;
 }
 
-export async function sendSol(fromPubkey: PublicKey, amount: number) {
+export async function sendSol(fromPubkey: PublicKey, amount: number, recipientAddress: string) {
     if (!window.solana) throw new Error("Wallet not found");
 
     // 1. Connect to cluster (using Mainnet Beta or Devnet)
@@ -35,9 +35,7 @@ export async function sendSol(fromPubkey: PublicKey, amount: number) {
     const transaction = new Transaction();
     
     // 3. Add instructions
-    // Note: Replace with valid recipient in prod
-    // We will mock the recipient for safety in this demo unless user provides one
-    const recipient = new PublicKey(TREASURY_WALLET.length === 44 ? TREASURY_WALLET : "11111111111111111111111111111111"); 
+    const recipient = new PublicKey(recipientAddress); 
 
     transaction.add(
         SystemProgram.transfer({

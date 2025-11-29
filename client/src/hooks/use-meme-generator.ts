@@ -17,6 +17,7 @@ export function useMemeGenerator() {
   const [includeTax, setIncludeTax] = useState(false);
   const [marketingWallet, setMarketingWallet] = useState("");
   const [ownership, setOwnership] = useState("renounce");
+  const [treasuryWallet, setTreasuryWallet] = useState("7Xw86FvR5rSjJ5q2n8n6q5n8q5n8q5n8q5n8q5n8q5n8"); // Default placeholder
 
   // Generated Outputs
   const [generated, setGenerated] = useState({
@@ -92,7 +93,8 @@ export function useMemeGenerator() {
       decimals, setDecimals,
       includeTax, setIncludeTax,
       marketingWallet, setMarketingWallet,
-      ownership, setOwnership
+      ownership, setOwnership,
+      treasuryWallet, setTreasuryWallet
     },
     generated,
     generateAll
