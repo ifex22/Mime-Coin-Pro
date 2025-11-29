@@ -124,7 +124,7 @@ export function PaymentModal({ onSuccess, trigger, treasuryWallet }: PaymentModa
                                 STANDARD
                             </div>
                             <div className="font-bold text-xl">0.1 SOL</div>
-                            <div className="text-xs text-muted-foreground">Protocol Fee</div>
+                            <div className="text-xs text-muted-foreground">Total Fee</div>
                         </Card>
                         <Card className="p-4 border-border opacity-50">
                             <div className="font-bold text-xl">$180+</div>
