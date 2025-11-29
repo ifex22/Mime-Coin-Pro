@@ -134,15 +134,26 @@ export function PaymentModal({ onSuccess, trigger, treasuryWallet }: PaymentModa
                         <div className="grid grid-cols-2 gap-4">
                             <Card className="p-4 border-primary/50 bg-primary/5 relative overflow-hidden">
                                 <div className="absolute top-0 right-0 bg-primary text-primary-foreground text-[10px] px-2 py-0.5 rounded-bl-lg font-bold">
-                                    PRO
+                                    BEST VALUE
                                 </div>
                                 <div className="font-bold text-lg">0.1 SOL</div>
-                                <div className="text-xs text-muted-foreground">Full Access</div>
+                                <div className="text-xs text-muted-foreground">Full Launch Suite</div>
                             </Card>
                             <Card className="p-4 border-border opacity-50">
-                                <div className="font-bold text-lg">$4.99</div>
-                                <div className="text-xs text-muted-foreground">Fiat Price</div>
+                                <div className="font-bold text-lg">$180+</div>
+                                <div className="text-xs text-muted-foreground">Competitor Price</div>
                             </Card>
+                        </div>
+
+                        <div className="text-xs space-y-1.5 p-3 bg-card/50 rounded-lg border border-border">
+                            <p className="font-bold text-primary mb-1">Included Pro Features:</p>
+                            <ul className="space-y-1 text-muted-foreground">
+                                <li className="flex items-center gap-2">✅ Token 2022 Standard Ready</li>
+                                <li className="flex items-center gap-2">✅ Anti-Snipe & Bot Protection</li>
+                                <li className="flex items-center gap-2">✅ Market Making Bot Config</li>
+                                <li className="flex items-center gap-2">✅ OpenBook Market ID Script</li>
+                                <li className="flex items-center gap-2">✅ Jito Bundling Compatible</li>
+                            </ul>
                         </div>
 
                         <TabsContent value="crypto" className="space-y-4">
