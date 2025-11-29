@@ -163,7 +163,7 @@ export function VisualAssets({ name, symbol, emoji, headline, lore, tokenomics, 
     zip.file(`${symbol || "token"}.sol`, contract);
 
     // Metadata
-    const meta = { name, symbol, emoji, lore, tokenomics };
+    const meta = { name, symbol, description: headline, emoji, lore, tokenomics };
     zip.file("metadata.json", JSON.stringify(meta, null, 2));
 
     const content = await zip.generateAsync({ type: "blob" });

@@ -13,6 +13,7 @@ export function useMemeGenerator() {
   const [style, setStyle] = useState("classic");
   const [tokenNameOverride, setTokenNameOverride] = useState("");
   const [tokenSymbolOverride, setTokenSymbolOverride] = useState("");
+  const [descriptionOverride, setDescriptionOverride] = useState("");
   const [tokenSupply, setTokenSupply] = useState("1000000000");
   const [decimals, setDecimals] = useState("18");
   const [includeTax, setIncludeTax] = useState(false);
@@ -62,7 +63,7 @@ export function useMemeGenerator() {
     
     const twitter = `${emoji} ${name} — the meme coin that refuses to be serious. 🚀\nJoin our community.`;
     const telegram = `${emoji} Welcome to ${name} official group!\nRules: No scams, no doxxing, only memes and vibes.`;
-    const headline = `${emoji} ${name} — memeiﬁed on-chain chaos.`;
+    const headline = descriptionOverride.trim() || `${emoji} ${name} — memeiﬁed on-chain chaos.`;
     const roadmap = `Phase 1 — Launch: Contract, Website, Meme-push\nPhase 2 — Grow: Listing + Partnerships\nPhase 3 — Moon: Community & Merch`;
 
     const contract = generateContractCode(name, symbol, tokenSupply, includeTax, marketingWallet, ownership);
@@ -93,6 +94,7 @@ export function useMemeGenerator() {
       style, setStyle,
       tokenNameOverride, setTokenNameOverride,
       tokenSymbolOverride, setTokenSymbolOverride,
+      descriptionOverride, setDescriptionOverride,
       tokenSupply, setTokenSupply,
       decimals, setDecimals,
       includeTax, setIncludeTax,

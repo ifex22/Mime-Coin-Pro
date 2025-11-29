@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Card } from "@/components/ui/card";
@@ -109,6 +110,16 @@ export function GeneratorControls({ inputs, onGenerate, onRandomize }: Generator
                     className="bg-background/50 font-mono"
                 />
             </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label>Description / Tagline</Label>
+            <Textarea 
+                placeholder="Enter your token's tagline or short description..." 
+                value={inputs.descriptionOverride}
+                onChange={(e) => inputs.setDescriptionOverride(e.target.value)}
+                className="bg-background/50 h-20 resize-none"
+            />
           </div>
         </div>
       </Card>
