@@ -63,8 +63,13 @@ export function TokenServices({ treasuryWallet }: TokenServicesProps) {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-display font-bold">Token Manager</h2>
-        <div className="text-sm text-muted-foreground">Post-Launch Tools</div>
+        <div>
+            <h2 className="text-2xl font-display font-bold">Token Manager</h2>
+            <div className="text-sm text-muted-foreground">Post-Launch Tools</div>
+        </div>
+        <div className="bg-accent/10 text-accent px-3 py-1 rounded-full text-xs font-bold border border-accent/20">
+            ⚡ Competitive Fees: 0.03 SOL (vs Market 0.1 SOL)
+        </div>
       </div>
 
       <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
