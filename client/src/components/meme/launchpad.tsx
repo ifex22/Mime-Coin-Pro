@@ -167,6 +167,9 @@ export function Launchpad({ treasuryWallet, isPaid, setIsPaid }: LaunchpadProps)
                             >
                                 {isCreatingPool ? "Initializing AMM..." : "Create Raydium Pool"}
                             </Button>
+                            <p className="text-[10px] text-center text-muted-foreground">
+                                Est. Cost: ~0.4 SOL (OpenBook Market ID + Fees)
+                            </p>
                         </div>
                     ) : (
                         <div className="bg-blue-500/10 p-3 rounded-lg border border-blue-500/30 text-center space-y-2">
