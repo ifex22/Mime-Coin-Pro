@@ -63,6 +63,7 @@ export default function Home() {
                 tokenomics={generated.tokenomics}
                 contract={generated.contract}
                 treasuryWallet={inputs.treasuryWallet}
+                customImage={inputs.customImage}
              />
           </div>
 

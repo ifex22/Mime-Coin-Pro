@@ -18,6 +18,7 @@ export function useMemeGenerator() {
   const [includeTax, setIncludeTax] = useState(false);
   const [marketingWallet, setMarketingWallet] = useState("");
   const [ownership, setOwnership] = useState("renounce");
+  const [customImage, setCustomImage] = useState<string | null>(null);
   
   // Use hardcoded wallet from config for security
   const treasuryWallet = APP_CONFIG.TREASURY_WALLET;
@@ -97,6 +98,7 @@ export function useMemeGenerator() {
       includeTax, setIncludeTax,
       marketingWallet, setMarketingWallet,
       ownership, setOwnership,
+      customImage, setCustomImage,
       treasuryWallet // Read-only exposed
     },
     generated,

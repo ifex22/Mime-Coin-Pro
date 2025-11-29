@@ -46,6 +46,25 @@ export function GeneratorControls({ inputs, onGenerate, onRandomize }: Generator
             </Select>
           </div>
 
+          <div className="space-y-2">
+            <Label>Custom Logo (Optional)</Label>
+            <Input 
+                type="file" 
+                accept="image/*"
+                className="bg-background/50 cursor-pointer text-xs"
+                onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = (ev) => {
+                            inputs.setCustomImage(ev.target?.result as string);
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                }}
+            />
+          </div>
+
           <div className="grid grid-cols-2 gap-2 pt-2">
             <Button onClick={onGenerate} className="bg-primary text-primary-foreground hover:bg-primary/90">
               Generate All

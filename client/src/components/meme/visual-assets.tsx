@@ -15,9 +15,10 @@ interface VisualAssetsProps {
   tokenomics: string;
   contract: string;
   treasuryWallet?: string;
+  customImage: string | null;
 }
 
-export function VisualAssets({ name, symbol, emoji, headline, lore, tokenomics, contract, treasuryWallet }: VisualAssetsProps) {
+export function VisualAssets({ name, symbol, emoji, headline, lore, tokenomics, contract, treasuryWallet, customImage }: VisualAssetsProps) {
   const logoCanvasRef = useRef<HTMLCanvasElement>(null);
   const posterCanvasRef = useRef<HTMLCanvasElement>(null);
   const [isPaid, setIsPaid] = useState(false);
@@ -36,23 +37,46 @@ export function VisualAssets({ name, symbol, emoji, headline, lore, tokenomics, 
     ctx.fillStyle = "#0f172a"; // slate-900
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Circle
-    ctx.fillStyle = "#7c3aed"; // primary purple
-    ctx.beginPath();
-    ctx.arc(canvas.width / 2, canvas.height / 2 - 20, 80, 0, Math.PI * 2);
-    ctx.fill();
+    if (customImage) {
+        // Draw Custom Image
+        const img = new Image();
+        img.src = customImage;
+        img.onload = () => {
+            // Crop to circle
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(canvas.width / 2, canvas.height / 2 - 20, 80, 0, Math.PI * 2);
+            ctx.closePath();
+            ctx.clip();
+            ctx.drawImage(img, canvas.width / 2 - 80, canvas.height / 2 - 100, 160, 160);
+            ctx.restore();
+            
+            // Symbol text below
+            ctx.font = "bold 28px Inter, sans-serif";
+            ctx.fillStyle = "#fff";
+            ctx.textAlign = "center";
+            ctx.fillText(symbol, canvas.width / 2, canvas.height - 30);
+        };
+    } else {
+        // Draw Generated Emoji
+        // Circle
+        ctx.fillStyle = "#7c3aed"; // primary purple
+        ctx.beginPath();
+        ctx.arc(canvas.width / 2, canvas.height / 2 - 20, 80, 0, Math.PI * 2);
+        ctx.fill();
 
-    // Emoji
-    ctx.font = "72px serif";
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#fff";
-    ctx.fillText(emoji, canvas.width / 2, canvas.height / 2 - 10);
+        // Emoji
+        ctx.font = "72px serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#fff";
+        ctx.fillText(emoji, canvas.width / 2, canvas.height / 2 - 10);
 
-    // Symbol
-    ctx.font = "bold 28px Inter, sans-serif";
-    ctx.fillStyle = "#fff";
-    ctx.fillText(symbol, canvas.width / 2, canvas.height - 30);
-  }, [name, symbol, emoji]);
+        // Symbol
+        ctx.font = "bold 28px Inter, sans-serif";
+        ctx.fillStyle = "#fff";
+        ctx.fillText(symbol, canvas.width / 2, canvas.height - 30);
+    }
+  }, [name, symbol, emoji, customImage]);
 
   // Draw Poster
   useEffect(() => {
@@ -68,15 +92,34 @@ export function VisualAssets({ name, symbol, emoji, headline, lore, tokenomics, 
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Big Emoji
-    ctx.font = "120px serif";
-    ctx.textAlign = "center";
-    ctx.fillStyle = "rgba(255,255,255,0.95)";
-    ctx.fillText(emoji, canvas.width / 2, 160);
+    if (customImage) {
+        const img = new Image();
+        img.src = customImage;
+        img.onload = () => {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(canvas.width / 2, 150, 80, 0, Math.PI * 2);
+            ctx.closePath();
+            ctx.clip();
+            ctx.drawImage(img, canvas.width / 2 - 80, 70, 160, 160);
+            ctx.restore();
+            drawPosterText(ctx, canvas, name, headline);
+        };
+    } else {
+        // Big Emoji
+        ctx.font = "120px serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "rgba(255,255,255,0.95)";
+        ctx.fillText(emoji, canvas.width / 2, 160);
+        drawPosterText(ctx, canvas, name, headline);
+    }
+  }, [name, emoji, headline, customImage]);
 
+  const drawPosterText = (ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, name: string, headline: string) => {
     // Name
     ctx.font = "bold 36px Space Grotesk, sans-serif";
     ctx.fillStyle = "#fff";
+    ctx.textAlign = "center";
     ctx.fillText(name, canvas.width / 2, 260);
 
     // Headline Box
@@ -86,9 +129,8 @@ export function VisualAssets({ name, symbol, emoji, headline, lore, tokenomics, 
     // Headline Text
     ctx.fillStyle = "#fff";
     ctx.font = "18px Inter, sans-serif";
-    // Wrap text simply? For now just one line as per original
     ctx.fillText(headline, canvas.width / 2, 342);
-  }, [name, emoji, headline]);
+  };
 
   const downloadLogo = () => {
     logoCanvasRef.current?.toBlob((blob) => {
