@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Rocket, Globe, Copy, Check, Lock } from "lucide-react";
+import { Rocket, Globe, Copy, Check, Lock, Droplets, ArrowRight } from "lucide-react";
 import { PaymentModal } from "./payment-modal";
 import { toast } from "@/hooks/use-toast";
 
@@ -14,6 +14,8 @@ interface LaunchpadProps {
 export function Launchpad({ treasuryWallet, isPaid, setIsPaid }: LaunchpadProps) {
   const [isDeploying, setIsDeploying] = useState(false);
   const [deployedAddress, setDeployedAddress] = useState<string | null>(null);
+  const [isCreatingPool, setIsCreatingPool] = useState(false);
+  const [poolCreated, setPoolCreated] = useState(false);
 
   const handleDeploy = () => {
     setIsDeploying(true);
@@ -40,6 +42,24 @@ export function Launchpad({ treasuryWallet, isPaid, setIsPaid }: LaunchpadProps)
             className: "bg-green-500 text-white border-none"
         });
     }, 3500);
+  };
+
+  const handleCreatePool = () => {
+    setIsCreatingPool(true);
+    toast({
+        title: "Initializing Raydium Pool",
+        description: "Setting up AMM ID and OpenBook Market...",
+    });
+
+    setTimeout(() => {
+        setIsCreatingPool(false);
+        setPoolCreated(true);
+        toast({
+            title: "Liquidity Pool Created!",
+            description: "Trading is now live on Raydium.",
+            className: "bg-green-500 text-white border-none"
+        });
+    }, 3000);
   };
 
   const copyAddress = () => {
@@ -115,7 +135,7 @@ export function Launchpad({ treasuryWallet, isPaid, setIsPaid }: LaunchpadProps)
                 )}
             </div>
         ) : (
-            <div className="space-y-3 animate-in fade-in zoom-in duration-300">
+            <div className="space-y-4 animate-in fade-in zoom-in duration-300">
                 <div className="bg-background/50 p-3 rounded-lg border border-green-500/30">
                     <div className="text-xs text-muted-foreground mb-1 flex items-center gap-1">
                         <Check className="w-3 h-3 text-green-500" /> Token Address
@@ -129,6 +149,42 @@ export function Launchpad({ treasuryWallet, isPaid, setIsPaid }: LaunchpadProps)
                         </Button>
                     </div>
                 </div>
+
+                <div className="pt-2 border-t border-border/50">
+                    <h3 className="text-sm font-bold mb-2 flex items-center gap-2">
+                        <Droplets className="w-4 h-4 text-blue-400" /> Liquidity
+                    </h3>
+                    
+                    {!poolCreated ? (
+                        <div className="bg-background/30 p-3 rounded-lg border border-blue-500/20 space-y-3">
+                            <div className="text-xs text-muted-foreground">
+                                Token is live! Now create a liquidity pool on Raydium to enable trading.
+                            </div>
+                            <Button 
+                                onClick={handleCreatePool} 
+                                disabled={isCreatingPool}
+                                className="w-full bg-blue-500/20 hover:bg-blue-500/30 text-blue-300 border border-blue-500/50"
+                            >
+                                {isCreatingPool ? "Initializing AMM..." : "Create Raydium Pool"}
+                            </Button>
+                        </div>
+                    ) : (
+                        <div className="bg-blue-500/10 p-3 rounded-lg border border-blue-500/30 text-center space-y-2">
+                            <div className="text-sm font-bold text-blue-300 flex items-center justify-center gap-2">
+                                <Check className="w-4 h-4" /> Pool Created
+                            </div>
+                            <Button 
+                                variant="secondary" 
+                                size="sm" 
+                                className="w-full"
+                                onClick={() => window.open(`https://raydium.io/swap/?inputCurrency=sol&outputCurrency=${deployedAddress}`, '_blank')}
+                            >
+                                Trade on Raydium <ArrowRight className="w-4 h-4 ml-2" />
+                            </Button>
+                        </div>
+                    )}
+                </div>
+                
                 <Button className="w-full bg-secondary text-secondary-foreground" onClick={() => window.open(`https://solscan.io/token/${deployedAddress}`, '_blank')}>
                     View on Solscan
                 </Button>
