@@ -225,25 +225,55 @@ export function VisualAssets({ name, symbol, emoji, headline, lore, tokenomics, 
 
         {!deployedAddress ? (
             <div className="space-y-3">
-                <div className="flex gap-2">
-                    <Button 
-                        onClick={handleDeploy} 
-                        disabled={isDeploying}
-                        className="w-full font-bold bg-gradient-to-r from-primary to-purple-600 hover:from-primary/90 hover:to-purple-600/90"
-                    >
-                        {isDeploying ? (
-                            <>Running Deployment Script...</>
-                        ) : (
-                            <>Deploy to Mainnet <Globe className="w-4 h-4 ml-2" /></>
-                        )}
-                    </Button>
-                    <Button variant="outline" onClick={handleDeploy} disabled={isDeploying}>
-                        Devnet
-                    </Button>
-                </div>
-                <p className="text-[10px] text-center text-muted-foreground">
-                    Estimated Cost: ~0.02 SOL (Network Fees)
-                </p>
+                {!isPaid ? (
+                    <div className="space-y-3">
+                        <div className="bg-background/40 p-3 rounded border border-primary/20 flex items-center gap-3">
+                            <div className="bg-primary/20 p-2 rounded-full">
+                                <Lock className="w-4 h-4 text-primary" />
+                            </div>
+                            <div className="text-xs text-muted-foreground">
+                                Payment required to deploy on-chain.
+                            </div>
+                        </div>
+                        <PaymentModal 
+                            treasuryWallet={treasuryWallet}
+                            onSuccess={() => {
+                                setIsPaid(true);
+                                toast({ 
+                                    title: "Pro Features Unlocked", 
+                                    description: "Launchpad and Downloads are now ready." 
+                                });
+                            }}
+                            trigger={
+                                <Button className="w-full font-bold bg-[#AB9FF2] hover:bg-[#9a8ee0] text-black shadow-[0_0_20px_rgba(171,159,242,0.3)]">
+                                    <Rocket className="w-4 h-4 mr-2" /> Unlock Launchpad & Downloads
+                                </Button>
+                            }
+                        />
+                    </div>
+                ) : (
+                    <>
+                        <div className="flex gap-2">
+                            <Button 
+                                onClick={handleDeploy} 
+                                disabled={isDeploying}
+                                className="w-full font-bold bg-gradient-to-r from-primary to-purple-600 hover:from-primary/90 hover:to-purple-600/90"
+                            >
+                                {isDeploying ? (
+                                    <>Running Deployment Script...</>
+                                ) : (
+                                    <>Deploy to Mainnet <Globe className="w-4 h-4 ml-2" /></>
+                                )}
+                            </Button>
+                            <Button variant="outline" onClick={handleDeploy} disabled={isDeploying}>
+                                Devnet
+                            </Button>
+                        </div>
+                        <p className="text-[10px] text-center text-muted-foreground">
+                            Estimated Cost: ~0.02 SOL (Network Fees)
+                        </p>
+                    </>
+                )}
             </div>
         ) : (
             <div className="space-y-3 animate-in fade-in zoom-in duration-300">
