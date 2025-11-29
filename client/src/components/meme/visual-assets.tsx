@@ -1,9 +1,10 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Download } from "lucide-react";
+import { Download, Lock } from "lucide-react";
 import JSZip from "jszip";
 import { saveAs } from "file-saver";
+import { PaymentModal } from "./payment-modal";
 
 interface VisualAssetsProps {
   name: string;
@@ -18,6 +19,7 @@ interface VisualAssetsProps {
 export function VisualAssets({ name, symbol, emoji, headline, lore, tokenomics, contract }: VisualAssetsProps) {
   const logoCanvasRef = useRef<HTMLCanvasElement>(null);
   const posterCanvasRef = useRef<HTMLCanvasElement>(null);
+  const [isPaid, setIsPaid] = useState(false);
 
   // Draw Logo
   useEffect(() => {
@@ -157,9 +159,25 @@ export function VisualAssets({ name, symbol, emoji, headline, lore, tokenomics, 
         </div>
       </Card>
 
-      <Button onClick={downloadBrandZip} className="w-full bg-accent text-accent-foreground hover:bg-accent/90 font-bold py-6">
-        <Download className="w-5 h-5 mr-2" /> Download Branding Kit (ZIP)
-      </Button>
+      {isPaid ? (
+        <Button onClick={downloadBrandZip} className="w-full bg-accent text-accent-foreground hover:bg-accent/90 font-bold py-6">
+            <Download className="w-5 h-5 mr-2" /> Download Branding Kit (ZIP)
+        </Button>
+      ) : (
+        <PaymentModal 
+            onSuccess={() => {
+                setIsPaid(true);
+                // Auto trigger download after a slight delay so they see the unlock
+                setTimeout(downloadBrandZip, 500);
+            }}
+            trigger={
+                <Button className="w-full bg-primary text-white hover:bg-primary/90 font-bold py-6">
+                    <Lock className="w-5 h-5 mr-2" /> Unlock Branding Kit ($4.99)
+                </Button>
+            }
+        />
+      )}
+      
       <p className="text-xs text-muted-foreground text-center">
         Includes: Logo, Poster, .sol Contract, Metadata
       </p>
