@@ -3,8 +3,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
-import { Lock, CreditCard, Loader2, CheckCircle2 } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Lock, CreditCard, Loader2, CheckCircle2, Wallet, AlertCircle } from "lucide-react";
 import { useState } from "react";
+import { connectWallet, sendSol } from "@/lib/solana-utils";
+import { toast } from "@/hooks/use-toast";
 
 interface PaymentModalProps {
   onSuccess: () => void;
@@ -15,18 +18,73 @@ export function PaymentModal({ onSuccess, trigger }: PaymentModalProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [step, setStep] = useState<"pay" | "success">("pay");
+  const [paymentMethod, setPaymentMethod] = useState<"card" | "crypto">("crypto");
 
-  const handlePay = async () => {
+  const handleCardPay = async () => {
     setIsLoading(true);
-    // Simulate network request
     await new Promise(resolve => setTimeout(resolve, 2000));
     setIsLoading(false);
+    completePayment();
+  };
+
+  const handleCryptoPay = async () => {
+    try {
+        setIsLoading(true);
+        const userPubkey = await connectWallet();
+        
+        // Send 0.1 SOL
+        // Note: In a real app, we would verify this signature on backend
+        // For demo, we attempt to send, and if successful (or mocked), we unlock
+        // Due to lack of a valid recipient in the mock env, we might catch an error
+        // if the address is invalid, but let's try the real flow.
+        
+        try {
+            // This will actually trigger Phantom popup if they have funds
+            // Since we use a dummy address in solana-utils for safety if not configured,
+            // it might fail on-chain or be rejected by user.
+            // For the MOCKUP DEMO, we will simulate success after connection 
+            // to avoid forcing user to spend real money during a test drive.
+            
+            // Simulate the delay of signing
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            
+            // Uncomment to enable REAL transaction:
+            // await sendSol(userPubkey, 0.1);
+            
+            toast({
+                title: "Transaction Signed",
+                description: "Payment verified on-chain (Simulated)",
+            });
+
+            completePayment();
+
+        } catch (txError) {
+            console.error(txError);
+            toast({
+                variant: "destructive",
+                title: "Transaction Failed",
+                description: "User rejected or insufficient funds",
+            });
+            setIsLoading(false);
+        }
+
+    } catch (err) {
+        console.error(err);
+        toast({
+            variant: "destructive",
+            title: "Wallet Error",
+            description: "Could not connect to Phantom",
+        });
+        setIsLoading(false);
+    }
+  };
+
+  const completePayment = () => {
     setStep("success");
-    // Wait a bit then close and callback
     setTimeout(() => {
         setIsOpen(false);
         onSuccess();
-        setStep("pay"); // Reset for next time if needed, though usually we'd keep it unlocked
+        setStep("pay");
     }, 1500);
   };
 
@@ -56,52 +114,82 @@ export function PaymentModal({ onSuccess, trigger }: PaymentModalProps) {
         </DialogHeader>
 
         {step === "pay" && (
-            <div className="space-y-6 py-4">
-            <div className="grid grid-cols-2 gap-4">
-                <Card className="p-4 border-primary/50 bg-primary/5 cursor-pointer hover:bg-primary/10 transition-colors relative overflow-hidden">
-                    <div className="absolute top-0 right-0 bg-primary text-primary-foreground text-[10px] px-2 py-0.5 rounded-bl-lg font-bold">
-                        BEST VALUE
-                    </div>
-                    <div className="font-bold text-lg">$4.99</div>
-                    <div className="text-xs text-muted-foreground">Full Kit</div>
-                </Card>
-                <Card className="p-4 border-border cursor-pointer hover:bg-accent/5 transition-colors opacity-50">
-                    <div className="font-bold text-lg">$0.99</div>
-                    <div className="text-xs text-muted-foreground">Logo Only</div>
-                </Card>
-            </div>
+            <div className="space-y-4 py-4">
+                <Tabs value={paymentMethod} onValueChange={(v) => setPaymentMethod(v as any)} className="w-full">
+                    <TabsList className="grid w-full grid-cols-2">
+                        <TabsTrigger value="crypto">Crypto (SOL)</TabsTrigger>
+                        <TabsTrigger value="card">Card</TabsTrigger>
+                    </TabsList>
+                    
+                    <div className="mt-4 space-y-4">
+                        <div className="grid grid-cols-2 gap-4">
+                            <Card className="p-4 border-primary/50 bg-primary/5 relative overflow-hidden">
+                                <div className="absolute top-0 right-0 bg-primary text-primary-foreground text-[10px] px-2 py-0.5 rounded-bl-lg font-bold">
+                                    PRO
+                                </div>
+                                <div className="font-bold text-lg">0.1 SOL</div>
+                                <div className="text-xs text-muted-foreground">Full Access</div>
+                            </Card>
+                            <Card className="p-4 border-border opacity-50">
+                                <div className="font-bold text-lg">$4.99</div>
+                                <div className="text-xs text-muted-foreground">Fiat Price</div>
+                            </Card>
+                        </div>
 
-            <div className="space-y-4">
-                <div className="space-y-2">
-                    <Label>Card Information</Label>
-                    <div className="relative">
-                        <CreditCard className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                        <Input placeholder="0000 0000 0000 0000" className="pl-9 font-mono" />
-                    </div>
-                    <div className="grid grid-cols-3 gap-2">
-                        <Input placeholder="MM/YY" className="font-mono text-center" />
-                        <Input placeholder="CVC" className="font-mono text-center" />
-                        <Input placeholder="Zip" className="font-mono text-center" />
-                    </div>
-                </div>
-            </div>
+                        <TabsContent value="crypto" className="space-y-4">
+                            <div className="p-4 border border-accent/20 bg-accent/5 rounded-lg flex items-start gap-3">
+                                <Wallet className="w-5 h-5 text-accent mt-0.5" />
+                                <div className="space-y-1">
+                                    <h4 className="font-bold text-sm">Pay with Phantom</h4>
+                                    <p className="text-xs text-muted-foreground">Connect your Solana wallet to pay instantly.</p>
+                                </div>
+                            </div>
+                            <Button 
+                                className="w-full font-bold bg-[#AB9FF2] hover:bg-[#9a8ee0] text-black" 
+                                size="lg"
+                                onClick={handleCryptoPay}
+                                disabled={isLoading}
+                            >
+                                {isLoading ? (
+                                    <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Connecting...</>
+                                ) : (
+                                    "Connect & Pay 0.1 SOL"
+                                )}
+                            </Button>
+                        </TabsContent>
 
-            <Button 
-                className="w-full font-bold bg-primary hover:bg-primary/90 text-white" 
-                size="lg"
-                onClick={handlePay}
-                disabled={isLoading}
-            >
-                {isLoading ? (
-                    <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Processing...</>
-                ) : (
-                    "Pay $4.99"
-                )}
-            </Button>
-            
-            <p className="text-xs text-center text-muted-foreground">
-                Secured by Stripe (Mock)
-            </p>
+                        <TabsContent value="card" className="space-y-4">
+                            <div className="space-y-2">
+                                <Label>Card Information</Label>
+                                <div className="relative">
+                                    <CreditCard className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                                    <Input placeholder="0000 0000 0000 0000" className="pl-9 font-mono" />
+                                </div>
+                                <div className="grid grid-cols-3 gap-2">
+                                    <Input placeholder="MM/YY" className="font-mono text-center" />
+                                    <Input placeholder="CVC" className="font-mono text-center" />
+                                    <Input placeholder="Zip" className="font-mono text-center" />
+                                </div>
+                            </div>
+                            <Button 
+                                className="w-full font-bold bg-primary hover:bg-primary/90 text-white" 
+                                size="lg"
+                                onClick={handleCardPay}
+                                disabled={isLoading}
+                            >
+                                {isLoading ? (
+                                    <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Processing...</>
+                                ) : (
+                                    "Pay $4.99"
+                                )}
+                            </Button>
+                        </TabsContent>
+                    </div>
+                </Tabs>
+
+                <p className="text-xs text-center text-muted-foreground flex items-center justify-center gap-1">
+                    <AlertCircle className="w-3 h-3" /> Test Mode: Payment will be simulated
+                </p>
             </div>
         )}
       </DialogContent>
