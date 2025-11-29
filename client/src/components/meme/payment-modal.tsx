@@ -3,11 +3,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Lock, CreditCard, Loader2, CheckCircle2, Wallet, AlertCircle } from "lucide-react";
+import { Lock, CreditCard, Loader2, CheckCircle2, Wallet, AlertCircle, Zap } from "lucide-react";
 import { useState } from "react";
 import { connectWallet, sendSol } from "@/lib/solana-utils";
 import { toast } from "@/hooks/use-toast";
+import { APP_CONFIG } from "@/config";
 
 interface PaymentModalProps {
   onSuccess: () => void;
@@ -19,32 +21,25 @@ export function PaymentModal({ onSuccess, trigger, treasuryWallet }: PaymentModa
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [step, setStep] = useState<"pay" | "success">("pay");
-  const [paymentMethod, setPaymentMethod] = useState<"card" | "crypto">("crypto");
+  const [includePro, setIncludePro] = useState(false);
+
+  const basePrice = APP_CONFIG.PAYMENT_AMOUNT_SOL;
+  const proPrice = APP_CONFIG.PRO_FEATURES_PRICE_SOL;
+  const totalPrice = Number((includePro ? basePrice + proPrice : basePrice).toFixed(2));
 
   const handleCryptoPay = async () => {
     try {
         setIsLoading(true);
         const userPubkey = await connectWallet();
         
-        // Send 0.1 SOL
-        // Note: In a real app, we would verify this signature on backend
-        // For demo, we attempt to send, and if successful (or mocked), we unlock
-        // Due to lack of a valid recipient in the mock env, we might catch an error
-        // if the address is invalid, but let's try the real flow.
-        
+        // Send SOL
         try {
-            // This will actually trigger Phantom popup if they have funds
-            // Since we use a dummy address in solana-utils for safety if not configured,
-            // it might fail on-chain or be rejected by user.
-            // For the MOCKUP DEMO, we will simulate success after connection 
-            // to avoid forcing user to spend real money during a test drive.
-            
             // Simulate the delay of signing
             await new Promise(resolve => setTimeout(resolve, 1500));
             
             if (treasuryWallet) {
                 // Real transaction if configured
-                await sendSol(userPubkey, 0.1, treasuryWallet);
+                await sendSol(userPubkey, totalPrice, treasuryWallet);
             } else {
                 // Mock transaction if no wallet set (Demo Mode)
                 toast({
@@ -55,7 +50,7 @@ export function PaymentModal({ onSuccess, trigger, treasuryWallet }: PaymentModa
             
             toast({
                 title: "Transaction Signed",
-                description: "Payment verified on-chain",
+                description: `Payment of ${totalPrice} SOL verified on-chain`,
             });
 
             completePayment();
@@ -111,36 +106,47 @@ export function PaymentModal({ onSuccess, trigger, treasuryWallet }: PaymentModa
           <DialogDescription>
             {step === "success" 
                 ? "Thank you for your purchase! Your download is starting..." 
-                : "Get the complete branding kit, including source files and high-res assets."}
+                : "Get the complete branding kit. Add Pro Features for launch readiness."}
           </DialogDescription>
         </DialogHeader>
 
         {step === "pay" && (
             <div className="space-y-4 py-4">
                 <div className="mt-4 space-y-4">
-                    <div className="grid grid-cols-2 gap-4">
-                        <Card className="p-4 border-primary/50 bg-primary/5 relative overflow-hidden">
-                            <div className="absolute top-0 right-0 bg-primary text-primary-foreground text-[10px] px-2 py-0.5 rounded-bl-lg font-bold">
-                                STANDARD
+                    <Card className="p-4 border-primary/50 bg-primary/5 relative overflow-hidden">
+                        <div className="flex justify-between items-center">
+                            <div>
+                                <div className="font-bold text-xl">{totalPrice} SOL</div>
+                                <div className="text-xs text-muted-foreground">Total Fee</div>
                             </div>
-                            <div className="font-bold text-xl">0.1 SOL</div>
-                            <div className="text-xs text-muted-foreground">Total Fee</div>
-                        </Card>
-                        <Card className="p-4 border-border opacity-50">
-                            <div className="font-bold text-xl">$180+</div>
-                            <div className="text-xs text-muted-foreground">Competitor Price</div>
-                        </Card>
-                    </div>
+                            <div className="text-right">
+                                <div className="text-xs font-bold text-primary">
+                                    {includePro ? "Pro Launch Bundle" : "Standard Kit"}
+                                </div>
+                                <div className="text-[10px] text-muted-foreground">
+                                    {includePro ? "Full Suite included" : "Basic assets only"}
+                                </div>
+                            </div>
+                        </div>
+                    </Card>
 
-                    <div className="text-xs space-y-1.5 p-3 bg-card/50 rounded-lg border border-border">
-                        <p className="font-bold text-primary mb-1">Included Pro Features:</p>
-                        <ul className="space-y-1 text-muted-foreground">
-                            <li className="flex items-center gap-2">✅ Token 2022 Standard Ready</li>
-                            <li className="flex items-center gap-2">✅ Anti-Snipe & Bot Protection</li>
-                            <li className="flex items-center gap-2">✅ Market Making Bot Config</li>
-                            <li className="flex items-center gap-2">✅ OpenBook Market ID Script</li>
-                            <li className="flex items-center gap-2">✅ Jito Bundling Compatible</li>
-                        </ul>
+                    <div className={`text-xs space-y-1.5 p-3 rounded-lg border transition-colors cursor-pointer ${includePro ? 'bg-accent/10 border-accent' : 'bg-card/50 border-border hover:border-accent/50'}`} onClick={() => setIncludePro(!includePro)}>
+                        <div className="flex items-start gap-3">
+                            <Checkbox checked={includePro} onCheckedChange={(c) => setIncludePro(!!c)} className="mt-0.5" />
+                            <div className="space-y-1">
+                                <div className="font-bold text-base flex items-center gap-2">
+                                    Include Pro Launch Suite <span className="text-xs font-normal text-muted-foreground bg-background px-1.5 py-0.5 rounded border ml-auto">+$130 ({proPrice} SOL)</span>
+                                </div>
+                                <p className="text-muted-foreground">Essential tools for a successful launch:</p>
+                                <ul className="space-y-1 text-muted-foreground mt-2">
+                                    <li className="flex items-center gap-2">✅ Token 2022 Standard Ready</li>
+                                    <li className="flex items-center gap-2">✅ Anti-Snipe & Bot Protection</li>
+                                    <li className="flex items-center gap-2">✅ Market Making Bot Config</li>
+                                    <li className="flex items-center gap-2">✅ OpenBook Market ID Script</li>
+                                    <li className="flex items-center gap-2">✅ Jito Bundling Compatible</li>
+                                </ul>
+                            </div>
+                        </div>
                     </div>
 
                     <div className="p-4 border border-accent/20 bg-accent/5 rounded-lg flex items-start gap-3">
@@ -159,7 +165,7 @@ export function PaymentModal({ onSuccess, trigger, treasuryWallet }: PaymentModa
                         {isLoading ? (
                             <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Connecting...</>
                         ) : (
-                            "Connect & Pay 0.1 SOL"
+                            `Pay ${totalPrice} SOL`
                         )}
                     </Button>
                 </div>

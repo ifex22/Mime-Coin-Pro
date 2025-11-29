@@ -10,6 +10,7 @@ export const APP_CONFIG = {
   
   // Payment amount in SOL
   PAYMENT_AMOUNT_SOL: 0.1,
+  PRO_FEATURES_PRICE_SOL: 0.7, // Approx $130
 
   // Services Pricing (in SOL)
   SERVICES_PRICING: {
