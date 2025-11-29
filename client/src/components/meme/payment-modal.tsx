@@ -131,19 +131,21 @@ export function PaymentModal({ onSuccess, trigger, treasuryWallet }: PaymentModa
                     </TabsList>
                     
                     <div className="mt-4 space-y-4">
-                        <div className="grid grid-cols-2 gap-4">
-                            <Card className="p-4 border-primary/50 bg-primary/5 relative overflow-hidden">
-                                <div className="absolute top-0 right-0 bg-primary text-primary-foreground text-[10px] px-2 py-0.5 rounded-bl-lg font-bold">
-                                    BEST VALUE
+                        <Card className="p-4 border-primary/50 bg-primary/5 relative overflow-hidden">
+                            <div className="absolute top-0 right-0 bg-primary text-primary-foreground text-[10px] px-2 py-0.5 rounded-bl-lg font-bold">
+                                STANDARD
+                            </div>
+                            <div className="flex justify-between items-center">
+                                <div>
+                                    <div className="font-bold text-xl">0.1 SOL</div>
+                                    <div className="text-xs text-muted-foreground">Protocol Fee</div>
                                 </div>
-                                <div className="font-bold text-lg">0.1 SOL</div>
-                                <div className="text-xs text-muted-foreground">Full Launch Suite</div>
-                            </Card>
-                            <Card className="p-4 border-border opacity-50">
-                                <div className="font-bold text-lg">$180+</div>
-                                <div className="text-xs text-muted-foreground">Competitor Price</div>
-                            </Card>
-                        </div>
+                                <div className="text-right">
+                                    <div className="text-xs font-bold text-primary">Professional Tier</div>
+                                    <div className="text-[10px] text-muted-foreground">Full Launch Suite</div>
+                                </div>
+                            </div>
+                        </Card>
 
                         <div className="text-xs space-y-1.5 p-3 bg-card/50 rounded-lg border border-border">
                             <p className="font-bold text-primary mb-1">Included Pro Features:</p>
