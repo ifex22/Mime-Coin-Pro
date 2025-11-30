@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Lock, CreditCard, Loader2, CheckCircle2, Wallet, AlertCircle, Zap, Tag } from "lucide-react";
+import { Lock, CreditCard, Loader2, CheckCircle2, Wallet, AlertCircle, Zap } from "lucide-react";
 import { useState } from "react";
 import { connectWallet, sendSol } from "@/lib/solana-utils";
 import { toast } from "@/hooks/use-toast";
@@ -22,33 +22,14 @@ export function PaymentModal({ onSuccess, trigger, treasuryWallet }: PaymentModa
   const [isLoading, setIsLoading] = useState(false);
   const [step, setStep] = useState<"pay" | "success">("pay");
   const [includePro, setIncludePro] = useState(false);
-  const [promoCode, setPromoCode] = useState("");
-  const [isPromoApplied, setIsPromoApplied] = useState(false);
 
   const basePrice = APP_CONFIG.PAYMENT_AMOUNT_SOL;
   const proPrice = APP_CONFIG.PRO_FEATURES_PRICE_SOL;
-  let totalPrice = Number((includePro ? basePrice + proPrice : basePrice).toFixed(2));
-
-  // Admin Bypass
-  if (promoCode === "34028") {
-    totalPrice = 0;
-  }
+  const totalPrice = Number((includePro ? basePrice + proPrice : basePrice).toFixed(2));
 
   const handleCryptoPay = async () => {
     try {
         setIsLoading(true);
-        
-        // If promo code matches admin token, bypass payment
-        if (promoCode === "34028") {
-            await new Promise(resolve => setTimeout(resolve, 800));
-            toast({
-                title: "Admin Bypass",
-                description: "Promo code accepted. Access granted.",
-            });
-            completePayment();
-            return;
-        }
-
         const userPubkey = await connectWallet();
         
         // Send SOL
@@ -56,21 +37,29 @@ export function PaymentModal({ onSuccess, trigger, treasuryWallet }: PaymentModa
             // Simulate the delay of signing
             await new Promise(resolve => setTimeout(resolve, 1500));
             
-            if (treasuryWallet) {
-                // Real transaction if configured
-                await sendSol(userPubkey, totalPrice, treasuryWallet);
-            } else {
-                // Mock transaction if no wallet set (Demo Mode)
+            // Skip transaction if price is 0 (Admin/Free Mode)
+            if (totalPrice > 0) {
+                if (treasuryWallet) {
+                    // Real transaction if configured
+                    await sendSol(userPubkey, totalPrice, treasuryWallet);
+                } else {
+                    // Mock transaction if no wallet set (Demo Mode)
+                    toast({
+                        title: "Demo Mode",
+                        description: "No treasury wallet set. Simulating success.",
+                    });
+                }
+                
                 toast({
-                    title: "Demo Mode",
-                    description: "No treasury wallet set. Simulating success.",
+                    title: "Transaction Signed",
+                    description: `Payment of ${totalPrice} SOL verified on-chain`,
+                });
+            } else {
+                toast({
+                    title: "Free/Admin Mode",
+                    description: "Transaction bypassed.",
                 });
             }
-            
-            toast({
-                title: "Transaction Signed",
-                description: `Payment of ${totalPrice} SOL verified on-chain`,
-            });
 
             completePayment();
 
@@ -138,7 +127,7 @@ export function PaymentModal({ onSuccess, trigger, treasuryWallet }: PaymentModa
                             <div>
                                 <div className="font-bold text-xl flex items-center gap-2">
                                     {totalPrice} SOL
-                                    {promoCode === "34028" && (
+                                    {totalPrice === 0 && (
                                         <span className="text-xs font-normal text-green-500 bg-green-500/10 px-2 py-0.5 rounded border border-green-500/20">
                                             FREE
                                         </span>
@@ -184,19 +173,6 @@ export function PaymentModal({ onSuccess, trigger, treasuryWallet }: PaymentModa
                                 <p className="text-xs text-muted-foreground">Connect your Solana wallet to pay instantly.</p>
                             </div>
                         </div>
-                        
-                        {/* Promo Code Section */}
-                        <div className="pt-2 border-t border-border/50">
-                            <div className="flex items-center gap-2">
-                                <Tag className="w-3 h-3 text-muted-foreground" />
-                                <Input 
-                                    placeholder="Have a code?" 
-                                    value={promoCode}
-                                    onChange={(e) => setPromoCode(e.target.value)}
-                                    className="h-7 text-xs bg-background/50"
-                                />
-                            </div>
-                        </div>
                     </div>
 
                     <Button 
@@ -208,7 +184,7 @@ export function PaymentModal({ onSuccess, trigger, treasuryWallet }: PaymentModa
                         {isLoading ? (
                             <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Processing...</>
                         ) : (
-                            promoCode === "34028" ? "Unlock for Free (Admin)" : `Pay ${totalPrice} SOL`
+                            totalPrice === 0 ? "Unlock for Free (Admin)" : `Pay ${totalPrice} SOL`
                         )}
                     </Button>
                 </div>
