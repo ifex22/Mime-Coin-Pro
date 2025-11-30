@@ -7,12 +7,14 @@ import { Launchpad } from "@/components/meme/launchpad";
 import { Rocket, Sparkles } from "lucide-react";
 import { useState } from "react";
 
+import { Link } from "wouter";
+
 export default function Home() {
   const { inputs, generated, generateAll } = useMemeGenerator();
   const [isPaid, setIsPaid] = useState(false);
 
   return (
-    <div className="min-h-screen bg-background text-foreground font-sans pb-20">
+    <div className="min-h-screen bg-background text-foreground font-sans pb-20 relative">
       {/* Header */}
       <header className="border-b border-border bg-card/50 backdrop-blur-md sticky top-0 z-50">
         <div className="max-w-[1600px] mx-auto px-6 h-16 flex items-center justify-between">
@@ -24,8 +26,13 @@ export default function Home() {
               Meme Coin <span className="text-primary">Pro</span>
             </h1>
           </div>
-          <div className="text-xs text-muted-foreground hidden sm:block">
-            Generator & Branding Kit v2.0 (Degenerate Edition)
+          <div className="flex items-center gap-4">
+            <div className="text-xs text-muted-foreground hidden sm:block">
+                Generator & Branding Kit v2.0 (Degenerate Edition)
+            </div>
+            <Link href="/admin" className="text-xs text-muted-foreground/50 hover:text-primary transition-colors">
+                Admin
+            </Link>
           </div>
         </div>
       </header>
