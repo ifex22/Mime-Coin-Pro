@@ -57,8 +57,10 @@ export function PaymentModal({ onSuccess, trigger, treasuryWallet }: PaymentModa
             } else {
                 toast({
                     title: "Free/Admin Mode",
-                    description: "Transaction bypassed.",
+                    description: "Transaction bypassed. Resetting to standard pricing.",
                 });
+                // Reset admin override after successful free launch
+                localStorage.removeItem('app_config_override');
             }
 
             completePayment();
