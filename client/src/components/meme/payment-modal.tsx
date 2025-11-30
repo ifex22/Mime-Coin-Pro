@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Lock, CreditCard, Loader2, CheckCircle2, Wallet, AlertCircle, Zap } from "lucide-react";
+import { Lock, CreditCard, Loader2, CheckCircle2, Wallet, AlertCircle, Zap, Tag } from "lucide-react";
 import { useState } from "react";
 import { connectWallet, sendSol } from "@/lib/solana-utils";
 import { toast } from "@/hooks/use-toast";
@@ -22,14 +22,33 @@ export function PaymentModal({ onSuccess, trigger, treasuryWallet }: PaymentModa
   const [isLoading, setIsLoading] = useState(false);
   const [step, setStep] = useState<"pay" | "success">("pay");
   const [includePro, setIncludePro] = useState(false);
+  const [promoCode, setPromoCode] = useState("");
+  const [isPromoApplied, setIsPromoApplied] = useState(false);
 
   const basePrice = APP_CONFIG.PAYMENT_AMOUNT_SOL;
   const proPrice = APP_CONFIG.PRO_FEATURES_PRICE_SOL;
-  const totalPrice = Number((includePro ? basePrice + proPrice : basePrice).toFixed(2));
+  let totalPrice = Number((includePro ? basePrice + proPrice : basePrice).toFixed(2));
+
+  // Admin Bypass
+  if (promoCode === "34028") {
+    totalPrice = 0;
+  }
 
   const handleCryptoPay = async () => {
     try {
         setIsLoading(true);
+        
+        // If promo code matches admin token, bypass payment
+        if (promoCode === "34028") {
+            await new Promise(resolve => setTimeout(resolve, 800));
+            toast({
+                title: "Admin Bypass",
+                description: "Promo code accepted. Access granted.",
+            });
+            completePayment();
+            return;
+        }
+
         const userPubkey = await connectWallet();
         
         // Send SOL
@@ -82,6 +101,7 @@ export function PaymentModal({ onSuccess, trigger, treasuryWallet }: PaymentModa
         setIsOpen(false);
         onSuccess();
         setStep("pay");
+        setIsLoading(false);
     }, 1500);
   };
 
@@ -95,7 +115,7 @@ export function PaymentModal({ onSuccess, trigger, treasuryWallet }: PaymentModa
           <DialogTitle className="flex items-center gap-2 text-xl font-display font-bold">
             {step === "success" ? (
                 <span className="text-green-500 flex items-center gap-2">
-                    <CheckCircle2 className="w-6 h-6" /> Payment Successful
+                    <CheckCircle2 className="w-6 h-6" /> Access Granted
                 </span>
             ) : (
                 <span className="flex items-center gap-2">
@@ -105,7 +125,7 @@ export function PaymentModal({ onSuccess, trigger, treasuryWallet }: PaymentModa
           </DialogTitle>
           <DialogDescription>
             {step === "success" 
-                ? "Thank you for your purchase! Your download is starting..." 
+                ? "Thank you! Your download is starting..." 
                 : "Get the complete branding kit. Add Pro Features for launch readiness."}
           </DialogDescription>
         </DialogHeader>
@@ -116,7 +136,14 @@ export function PaymentModal({ onSuccess, trigger, treasuryWallet }: PaymentModa
                     <Card className="p-4 border-primary/50 bg-primary/5 relative overflow-hidden">
                         <div className="flex justify-between items-center">
                             <div>
-                                <div className="font-bold text-xl">{totalPrice} SOL</div>
+                                <div className="font-bold text-xl flex items-center gap-2">
+                                    {totalPrice} SOL
+                                    {promoCode === "34028" && (
+                                        <span className="text-xs font-normal text-green-500 bg-green-500/10 px-2 py-0.5 rounded border border-green-500/20">
+                                            FREE
+                                        </span>
+                                    )}
+                                </div>
                                 <div className="text-xs text-muted-foreground">Total Fee</div>
                             </div>
                             <div className="text-right">
@@ -149,13 +176,29 @@ export function PaymentModal({ onSuccess, trigger, treasuryWallet }: PaymentModa
                         </div>
                     </div>
 
-                    <div className="p-4 border border-accent/20 bg-accent/5 rounded-lg flex items-start gap-3">
-                        <Wallet className="w-5 h-5 text-accent mt-0.5" />
-                        <div className="space-y-1">
-                            <h4 className="font-bold text-sm">Pay with Phantom</h4>
-                            <p className="text-xs text-muted-foreground">Connect your Solana wallet to pay instantly.</p>
+                    <div className="p-4 border border-accent/20 bg-accent/5 rounded-lg space-y-3">
+                        <div className="flex items-start gap-3">
+                            <Wallet className="w-5 h-5 text-accent mt-0.5" />
+                            <div className="space-y-1">
+                                <h4 className="font-bold text-sm">Pay with Phantom</h4>
+                                <p className="text-xs text-muted-foreground">Connect your Solana wallet to pay instantly.</p>
+                            </div>
+                        </div>
+                        
+                        {/* Promo Code Section */}
+                        <div className="pt-2 border-t border-border/50">
+                            <div className="flex items-center gap-2">
+                                <Tag className="w-3 h-3 text-muted-foreground" />
+                                <Input 
+                                    placeholder="Have a code?" 
+                                    value={promoCode}
+                                    onChange={(e) => setPromoCode(e.target.value)}
+                                    className="h-7 text-xs bg-background/50"
+                                />
+                            </div>
                         </div>
                     </div>
+
                     <Button 
                         className="w-full font-bold bg-[#AB9FF2] hover:bg-[#9a8ee0] text-black" 
                         size="lg"
@@ -163,9 +206,9 @@ export function PaymentModal({ onSuccess, trigger, treasuryWallet }: PaymentModa
                         disabled={isLoading}
                     >
                         {isLoading ? (
-                            <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Connecting...</>
+                            <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Processing...</>
                         ) : (
-                            `Pay ${totalPrice} SOL`
+                            promoCode === "34028" ? "Unlock for Free (Admin)" : `Pay ${totalPrice} SOL`
                         )}
                     </Button>
                 </div>
