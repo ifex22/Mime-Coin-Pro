@@ -84,6 +84,7 @@ export function Launchpad({ treasuryWallet, isPaid, setIsPaid }: LaunchpadProps)
 
         {!deployedAddress ? (
             <div className="space-y-3">
+                {/* Step 1: Unlock */}
                 {!isPaid ? (
                     <div className="space-y-3">
                         <div className="bg-background/40 p-3 rounded border border-primary/20 flex items-center gap-3">
@@ -91,7 +92,7 @@ export function Launchpad({ treasuryWallet, isPaid, setIsPaid }: LaunchpadProps)
                                 <Lock className="w-4 h-4 text-primary" />
                             </div>
                             <div className="text-xs text-muted-foreground">
-                                Payment required to deploy on-chain.
+                                1. Unlock Deployment & Downloads
                             </div>
                         </div>
                         <PaymentModal 
@@ -111,28 +112,55 @@ export function Launchpad({ treasuryWallet, isPaid, setIsPaid }: LaunchpadProps)
                         />
                     </div>
                 ) : (
-                    <>
-                        <div className="flex gap-2">
-                            <Button 
-                                onClick={handleDeploy} 
-                                disabled={isDeploying}
-                                className="w-full font-bold bg-gradient-to-r from-primary to-purple-600 hover:from-primary/90 hover:to-purple-600/90"
-                            >
-                                {isDeploying ? (
-                                    <>Running Deployment Script...</>
-                                ) : (
-                                    <>Deploy to Mainnet <Globe className="w-4 h-4 ml-2" /></>
-                                )}
-                            </Button>
-                            <Button variant="outline" onClick={handleDeploy} disabled={isDeploying}>
-                                Devnet
-                            </Button>
+                    <div className="space-y-3">
+                        <div className="bg-background/40 p-3 rounded border border-green-500/20 flex items-center gap-3">
+                            <div className="bg-green-500/20 p-2 rounded-full">
+                                <Check className="w-4 h-4 text-green-500" />
+                            </div>
+                            <div className="text-xs text-muted-foreground">
+                                1. Launchpad Unlocked
+                            </div>
                         </div>
-                        <p className="text-[10px] text-center text-muted-foreground">
-                            Estimated Cost: ~0.02 SOL (Network Fees)
-                        </p>
-                    </>
+                        
+                        {/* Step 2: Deploy */}
+                        <div className="space-y-2">
+                            <div className="flex gap-2">
+                                <Button 
+                                    onClick={handleDeploy} 
+                                    disabled={isDeploying}
+                                    className="w-full font-bold bg-gradient-to-r from-primary to-purple-600 hover:from-primary/90 hover:to-purple-600/90"
+                                >
+                                    {isDeploying ? (
+                                        <>Running Deployment Script...</>
+                                    ) : (
+                                        <>2. Deploy to Mainnet <Globe className="w-4 h-4 ml-2" /></>
+                                    )}
+                                </Button>
+                                <Button variant="outline" onClick={handleDeploy} disabled={isDeploying}>
+                                    Devnet
+                                </Button>
+                            </div>
+                            <p className="text-[10px] text-center text-muted-foreground">
+                                Estimated Cost: ~0.02 SOL (Network Fees)
+                            </p>
+                        </div>
+                    </div>
                 )}
+
+                {/* Step 3: Liquidity Preview (Disabled) */}
+                <div className="pt-2 border-t border-border/50 opacity-50">
+                    <h3 className="text-sm font-bold mb-2 flex items-center gap-2 text-muted-foreground">
+                        <Droplets className="w-4 h-4" /> 3. Liquidity (Locked)
+                    </h3>
+                    <div className="bg-background/30 p-3 rounded-lg border border-border space-y-3">
+                        <div className="text-xs text-muted-foreground">
+                            Deploy token first to enable Raydium pool creation.
+                        </div>
+                        <Button disabled className="w-full bg-muted text-muted-foreground border border-border">
+                            Create Raydium Pool
+                        </Button>
+                    </div>
+                </div>
             </div>
         ) : (
             <div className="space-y-4 animate-in fade-in zoom-in duration-300">
