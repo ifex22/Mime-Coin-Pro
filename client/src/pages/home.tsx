@@ -30,9 +30,6 @@ export default function Home() {
             <div className="text-xs text-muted-foreground hidden sm:block">
                 Generator & Branding Kit v2.0 (Degenerate Edition)
             </div>
-            <Link href="/admin" className="text-xs text-muted-foreground/50 hover:text-primary transition-colors">
-                Admin
-            </Link>
           </div>
         </div>
       </header>
